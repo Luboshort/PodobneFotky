@@ -37,3 +37,7 @@ Potřebujete Xcode Command Line Tools (`xcode-select --install`):
 2. Spusťte `./release.sh "Co je nového"`.
 
 Skript aplikaci sestaví, zabalí, nahraje změny na GitHub a vytvoří vydání. Nainstalované aplikace si novou verzi najdou při dalším spuštění.
+
+## Ikona
+
+Ikona aplikace je v souboru `AppIcon.png` (1024 × 1024 px). Ve složce `ikony/` jsou další varianty. Pro výměnu stačí zkopírovat jinou variantu přes `AppIcon.png` a znovu spustit `./build.sh`.
