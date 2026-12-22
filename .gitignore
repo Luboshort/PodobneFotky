@@ -1,0 +1,4 @@
+*.app
+*.zip
+Version.swift
+.DS_Store
