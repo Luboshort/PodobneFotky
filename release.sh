@@ -7,7 +7,7 @@ cd "$(dirname "$0")"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 TAG="v${VERSION}"
 NOTES="${1:-Verze ${VERSION}}"
-ZIP="PodobneFotky-${VERSION}.zip"
+ZIP="PodobneFotky.zip"   # pevný název – na něj odkazuje install.sh
 
 command -v gh >/dev/null 2>&1 || { echo "Chybí GitHub CLI. Nainstalujte:  brew install gh"; exit 1; }
 gh auth status >/dev/null 2>&1 || { echo "Nejste přihlášen ke GitHubu. Spusťte:  gh auth login"; exit 1; }

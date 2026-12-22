@@ -13,13 +13,15 @@ Požadavky: macOS 13 nebo novější.
 
 ## Instalace
 
-Stáhněte `PodobneFotky-X.Y.zip` z [Releases](../../releases/latest), rozbalte a přesuňte **Podobné fotky.app** do složky Aplikace.
-
-Aplikace není podepsaná certifikátem Apple. Při prvním spuštění na ni proto klikněte pravým tlačítkem a zvolte **Otevřít**, nebo v Terminálu spusťte:
+V Terminálu spusťte:
 
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Podobné fotky.app"
+curl -fsSL https://raw.githubusercontent.com/Luboshort/PodobneFotky/main/install.sh | bash
 ```
+
+Skript stáhne poslední verzi, nainstaluje ji do složky Aplikace a spustí. Stejným příkazem jde aplikaci kdykoli přeinstalovat. Další aktualizace pak aplikace nabídne sama po spuštění.
+
+Ruční instalace: stáhněte `PodobneFotky.zip` z [Releases](../../releases/latest), rozbalte a přesuňte **Podobné fotky.app** do Aplikací. Aplikace není podepsaná certifikátem Apple, proto ji poprvé otevřete pravým tlačítkem → **Otevřít**.
 
 ## Sestavení ze zdrojů
 
