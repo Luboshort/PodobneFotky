@@ -487,6 +487,7 @@ final class AppModel: ObservableObject {
     @Published var showDeleteMarkedConfirmInSheet = false
     @Published var showMarkedSheet = false
     @Published var pendingFolder: URL?
+    @Published var isDropTargeted = false
 
     private(set) var folder: URL?
     private var vectors: [Float] = []
@@ -534,6 +535,19 @@ final class AppModel: ObservableObject {
     /// Když jsou nějaké fotky označené, nejdřív se zeptá, co s nimi.
     func openFolder(_ url: URL) {
         if marked.isEmpty { analyze(folder: url) } else { pendingFolder = url }
+    }
+
+    /// Přetažená položka: složka se otevře, u souboru se otevře složka, ve které leží.
+    func handleDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard let provider = providers.first(where: { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }) else { return false }
+        _ = provider.loadObject(ofClass: URL.self) { url, _ in
+            guard let url else { return }
+            var isDir: ObjCBool = false
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir) else { return }
+            let folder = isDir.boolValue ? url : url.deletingLastPathComponent()
+            Task { @MainActor in self.openFolder(folder) }
+        }
+        return true
     }
 
     func openPendingFolder(deleteMarkedFirst: Bool) {
@@ -1442,6 +1456,32 @@ struct ContentView: View {
             UpdateProgressView()
                 .environmentObject(updater)
         }
+        .overlay {
+            if model.isDropTargeted {
+                ZStack {
+                    Color.accentColor.opacity(0.12)
+                    RoundedRectangle(cornerRadius: 16)
+                        .strokeBorder(Color.accentColor, style: StrokeStyle(lineWidth: 4, dash: [14, 8]))
+                        .padding(12)
+                    VStack(spacing: 10) {
+                        Image(systemName: "folder.badge.plus").font(.system(size: 54))
+                        Text("Pusťte složku – hledání začne znovu").font(.title2.bold())
+                        if !model.marked.isEmpty {
+                            Text("Nejdřív se zeptám, co s \(Format.photos(model.marked.count)) označenými ke smazání.")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(28)
+                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .onDrop(of: [UTType.fileURL],
+                isTargeted: Binding(get: { model.isDropTargeted },
+                                    set: { model.isDropTargeted = $0 })) { providers in
+            model.handleDrop(providers)
+        }
         .onAppear { updater.checkOnLaunch() }
     }
 }
@@ -1479,21 +1519,11 @@ struct StartView: View {
             Button("Vybrat složku…") { model.chooseFolder() }
                 .controlSize(.large)
                 .keyboardShortcut(.defaultAction)
-            Text("nebo složku přetáhněte sem · ⌘, otevře nastavení").font(.caption).foregroundStyle(.secondary)
+            Text("nebo složku přetáhněte do okna – jde to kdykoli, i během třídění · ⌘, otevře nastavení").font(.caption).foregroundStyle(.secondary)
             Text("Verze \(appVersion)").font(.caption2).foregroundStyle(.tertiary)
         }
         .padding(40)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in
-            guard let provider = providers.first else { return false }
-            _ = provider.loadObject(ofClass: URL.self) { url, _ in
-                guard let url else { return }
-                var isDir: ObjCBool = false
-                guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDir), isDir.boolValue else { return }
-                Task { @MainActor in model.openFolder(url) }
-            }
-            return true
-        }
     }
 }
 
